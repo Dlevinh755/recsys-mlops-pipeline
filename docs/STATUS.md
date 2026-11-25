@@ -3,7 +3,7 @@
 > Cập nhật mỗi khi một phase chuyển trạng thái. Xem quy ước cập nhật trong
 > `CLAUDE.md` mục "Quy ước bắt buộc khi hoàn thành một phase".
 
-Cập nhật lần cuối: 2026-11-25 (cổng promote, vòng lặp drift → retrain, đa ứng viên — ADR 0013–0015; Jenkins build #13 — ADR 0011)
+Cập nhật lần cuối: 2026-11-26 (thử clone sạch, ba ứng viên mặc định — ADR 0016; cổng promote, vòng lặp drift → retrain — ADR 0013–0015; Jenkins build #13 — ADR 0011)
 
 | Phase | Nội dung | Trạng thái | Tài liệu as-built |
 |---|---|---|---|
@@ -20,6 +20,18 @@ Cập nhật lần cuối: 2026-11-25 (cổng promote, vòng lặp drift → ret
 | 10 | AGF-GRU4Rec thay GRU4Rec chỉ-ID + cột `category_path` (ADR 0008) | ✅ Đã chạy thật end-to-end (2026-11-19) và qua Jenkins (build #13): 49 unit + 5 model smoke test pass; cổng promote cùng split, vòng drift → retrain, đa ứng viên (ADR 0013–0015); 8 dòng fixture: đã rõ nguyên nhân (7.3) | [phase-10-agf.md](modules/phase-10-agf.md) |
 
 ## Trạng thái tổng thể
+
+**2026-11-26 — Thử clone sạch và ba ứng viên mặc định (ADR 0016):** `git clone` vào thư mục
+mới trên Windows, dựng lại toàn bộ pipeline và chạy đủ 5 DAG (ingest 32 s, transform 35 s,
+features 22–33 s, materialize 46–54 s, training 405–475 s với 3 ứng viên), nạp `incoming/` và
+`dag_monitoring` cho báo cáo drift thật. Lộ các lỗ hổng đã sửa trong repo/tài liệu: thiếu
+`.gitattributes` (script `.sh` bị CRLF, `minio-init` chết; commit `105736e`), `docker compose up`
+không build 5 image job (profile `jobs`), baseline giám sát phải nạp bằng
+`scripts/upload_monitoring_baseline.py`, `amazone_data/` nằm ngoài git, `load_incoming_batch.py`
+lỗi UTF-8 trên console Windows (commit `9168241`), README ghi sai Airflow bật riêng. Mặc định
+`TRAIN_CANDIDATES` đổi thành `gru4rec,sasrec,gru4rec_sum` (ADR 0016); chạy lại cho thấy gru4rec vẫn
+thắng (val 0,0847 trùng Bảng 4.14), sasrec 0,0861 chưa vượt 1 sai số chuẩn. Chi tiết:
+`runbook.md` mục "Máy mới / clone sạch".
 
 **2026-11-24 — Jenkins build #13 (commit `552b6ab`):** xanh, ~11 phút, tự chạy nhờ
 `pollSCM`; lint, 49 + 15 unit test, 23 integration, 5 test baseline trên MinIO, skew,
