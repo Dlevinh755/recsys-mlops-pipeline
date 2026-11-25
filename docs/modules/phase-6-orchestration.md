@@ -122,7 +122,7 @@ nguyên tắc #1: DAG không xử lý logic, chỉ gọi lại job).
 |---|---|---|
 | `infra/docker/airflow/Dockerfile` | Image Airflow + Docker CLI/Compose plugin + provider `docker` | `AIRFLOW_IMAGE` build arg, constraints file theo đúng version Airflow |
 | `requirements/airflow.txt` | Dependency riêng của Airflow | `apache-airflow-providers-docker==3.14.0` |
-| `airflow/plugins/operators/job_docker_operator.py` | `JobDockerOperator` dùng chung mọi DAG | Đọc env qua `docker compose config`, tự dựng tên image `latest` |
+| `airflow/plugins/operators/job_docker_operator.py` | `JobDockerOperator` dùng chung mọi DAG | Đọc env **và tên image** qua `docker compose config` (theo `IMAGE_TAG`, từ Phase 8); `<project>-<service>:latest` chỉ là fallback cho service không khai `image:` |
 | `airflow/dags/_defaults.py` | `DAG_KWARGS` dùng chung | `schedule=None`, `catchup=False` |
 | `airflow/dags/dag_ingest.py` | Gọi `extract-job` | 1 task |
 | `airflow/dags/dag_transform.py` | Bronze→Silver→Gold | 3 task chuỗi |

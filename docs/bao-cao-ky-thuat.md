@@ -1,6 +1,13 @@
 # BÁO CÁO KỸ THUẬT
 ## Kiến trúc Pipeline MLOps cho Hệ thống Gợi ý Sản phẩm — Giai đoạn MVP
 
+> **Lưu ý (cập nhật 2026-11-25):** đây là tài liệu thiết kế gốc. Các mục 2 (sơ đồ),
+> 3 (bảng công nghệ), 7.1 (`train_ranker.py`), 7.5 và 7.6 còn nhắc **LightGBM**
+> như model ranking. Thực tế model chính là **AGF-GRU4Rec** (ADR 0004 → ADR 0008;
+> as-built: `modules/phase-4-training.md`, `modules/phase-10-agf.md`,
+> `model_card.md`). Phần LightGBM được giữ nguyên để làm lịch sử thiết kế —
+> khi mâu thuẫn, tin ADR và `docs/modules/`.
+
 ---
 
 ## 1. Mục tiêu và phạm vi
@@ -439,10 +446,10 @@ data dictionary, model card).
 | Chưa có cảnh báo tự động (alerting) khi metric vận hành vượt ngưỡng | Bổ sung Alertmanager trên nền Prometheus đã có sẵn |
 | Chưa dùng dbt cho quản lý transform SQL | Cân nhắc khi adapter dbt-duckdb hỗ trợ Iceberg ổn định, hoặc khi chuyển hẳn sang dbt-spark |
 | Chưa có A/B testing / shadow deployment cho model | Nằm ngoài phạm vi đề tài hiện tại, ghi nhận là hướng mở rộng riêng |
-| Chưa đóng vòng lặp drift → retraining tự động (Evidently phát hiện drift nhưng không tự kích hoạt `dag_training`) | Có thể nối bằng Airflow Variable: report vượt ngưỡng → set flag → `dag_training` kiểm tra flag trước khi chạy sớm hơn lịch |
+| ~~Chưa đóng vòng lặp drift → retraining tự động~~ — **đã giải quyết (2026-11-24, ADR 0013–0015)**: `retrain_decision` quyết định theo drift (Evidently) kèm ngưỡng số dòng mới, `dag_continuous_training` chạy chuỗi ingest → training, cổng promote so champion/challenger cùng split | Mặc định `dag_continuous_training` tạo ở trạng thái tạm dừng, các DAG cũ vẫn chạy tay; có thể bật lịch `@daily` khi cần |
 | ~~Chưa có quy trình rollback model~~ — **đã giải quyết ở Phase 8**: rollback thủ công bằng đổi alias `production` trong MLflow, ghi ở `docs/runbook.md` và đã kiểm chứng bằng `serving/tests/test_model_reload.py` | Tự động rollback khi metric serving xấu đi (cần Alertmanager) |
 | Chưa tối ưu triển khai Kubernetes/production-scale | Không nằm trong phạm vi chính của đề tài; hiện **chưa có** thư mục `infra/k8s/` (chỉ là hướng mở rộng, xem `cau-truc-project.md`) |
-| ~~Ranking model LightGBM không mô hình hoá thứ tự hành vi~~ — **đã giải quyết**: model chính là GRU4Rec (ADR 0004), Phase 9 gộp vào Phase 4; các mục 3, 7.x còn nhắc LightGBM là thiết kế gốc, tin ADR 0004 và `phase-4-training.md` | Chưa có baseline (popularity/item-KNN) để chứng minh GRU4Rec vượt trội; metric hiện thấp (NDCG@10 ≈ 0.008) |
+| ~~Ranking model LightGBM không mô hình hoá thứ tự hành vi~~ — **đã giải quyết**: model chính là GRU4Rec (ADR 0004), Phase 9 gộp vào Phase 4; các mục 3, 7.x còn nhắc LightGBM là thiết kế gốc, tin ADR 0004 và `phase-4-training.md`. Model hiện tại là AGF-GRU4Rec (ADR 0008, Phase 10) | ~~Chưa có baseline~~ — **đã có**: baseline popularity cùng split, `val_ndcg_at_10` 0,0913 so với 0,0444 (`model_card.md`); item-KNN chưa làm. Số 0.008 là của GRU4Rec chỉ-ID trước Phase 10 |
 | Re-rank tức thời (mục 8.1) mới dựa trên `similar_items` đơn giản, chưa tính đến diversity/business rule | Có thể mở rộng `recency_boost.py` để trộn nhiều nguồn candidate (similar_items, popular_items) có trọng số, thay vì chỉ đẩy lên đầu |
 
 ---

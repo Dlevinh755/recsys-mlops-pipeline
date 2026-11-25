@@ -140,13 +140,15 @@ nguyên tắc kiến trúc.
 
 - Alertmanager (cảnh báo tự động khi vượt ngưỡng) — đã nêu ở
   `bao-cao-ky-thuat.md` mục "hạn chế còn tồn đọng".
-- Đóng vòng lặp drift → retrain tự động (Evidently phát hiện nhưng không tự
-  kích hoạt `dag_training`) — gợi ý dùng Airflow Variable, cũng đã nêu sẵn.
+- ~~Đóng vòng lặp drift → retrain tự động~~ — đã làm 2026-11-24 (ADR 0014):
+  job `retrain_decision` quyết định, `dag_continuous_training` kích hoạt chuỗi
+  ingest → … → training. Chi tiết: `phase-10-agf.md` mục 7.5–7.7.
 - ~~`compact_iceberg.py` chưa gọi `expire_snapshots()`~~ — đã làm 2026-11-24
   (ADR 0012, retention mặc định 7 ngày). Chưa chạy xoá thật trên bảng thật vì
   chưa snapshot nào đủ cũ.
-- Tag image trong Airflow vẫn `latest` — git đã có từ Phase 8 nhưng
-  `JobDockerOperator` chưa đọc `IMAGE_TAG` (xem `phase-6-orchestration.md`).
+- ~~Tag image trong Airflow vẫn `latest`~~ — đã giải quyết: từ Phase 8
+  `JobDockerOperator` đọc tên image (kèm `IMAGE_TAG`) từ `docker compose config`
+  (xem `phase-6-orchestration.md` mục 5).
 
 ## 6. Danh sách file đã triển khai
 
