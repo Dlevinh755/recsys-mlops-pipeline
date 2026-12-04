@@ -50,7 +50,7 @@ class Policy:
     min_new_rows: int = 200
     new_rows_ratio: float = 0.20
     max_model_age_days: float = 14.0
-    cooldown_hours: float = 24.0
+    cooldown_hours: float = 20.0
 
     @classmethod
     def from_env(cls) -> "Policy":
