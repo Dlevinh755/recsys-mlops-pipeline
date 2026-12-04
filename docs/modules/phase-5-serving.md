@@ -128,11 +128,39 @@ Cùng đợt: `RecommendedItem` thêm `title` + `description` (`gold.item_featur
 thêm cột `title`, libs 0.6.0). **`description` là chuỗi tự ghép
 `category · $price`** (`fallback.build_item_metadata()`), không phải mô tả
 thật — cột `products.description` luôn NULL vì dữ liệu Amazon seed không có
-mô tả text. Thêm `GET /users` (`api/users.py`, `core/user_catalog.py`, nạp từ
-`gold.user_features`, cùng pattern `fallback.py` nên không tạo ngoại lệ kiến
-trúc mới; `USER_LIST_SIZE`, mặc định 50) để UI dùng `st.selectbox` thay vì
-nhập tay `user_id`. Lưu ý: `sequence_length` bị chặn ở 10 nên hầu hết user
-bằng nhau — thứ tự chỉ mang tính xác định (tie-break theo `user_id`).
+mô tả text. Thêm `GET /users` (`api/users.py`, `core/user_catalog.py`,
+`USER_LIST_SIZE`, mặc định 50) để UI dùng `st.selectbox` thay vì nhập tay
+`user_id`.
+
+**Cập nhật 2026-12-01 (ADR 0017):** thông tin sản phẩm (`title`/`category`/
+`price`/`image_url`) và danh sách user giờ **chỉ đọc từ source-db**
+(`core/source_db_reader.py`, kết nối `read_only`), không còn từ
+`gold.item_features`/`gold.user_features`. `FallbackCatalog` nạp hai nguồn độc
+lập: metadata từ `products`, độ phổ biến + tập ứng viên vẫn từ
+`gold.item_features`; nguồn nào lỗi thì giữ dữ liệu lần trước. `/users` sắp
+theo số dòng `interactions` (vẫn trả trong field `sequence_length`).
+`/products/search` tìm trên ứng viên Gold trước rồi tới sản phẩm active chỉ có
+trong DB. Hệ quả: trước khi chạy pipeline, UI đã có danh sách user và tìm
+kiếm được sản phẩm; trang chủ hiện danh sách phổ biến tạm đếm từ `interactions` của source-db
+(chỉ khi Gold rỗng) và panel lịch sử đọc từ source-db khi Feast chưa có dữ liệu
+(`api/history.py`). UI ẩn thanh điểm khi mọi điểm bằng 0 (chế độ fallback).
+
+**Xếp hạng độ phổ biến (2026-12-01):** `rank_items_by_popularity()` xếp theo
+`num_purchases + num_ratings`, rồi `num_views`, rồi `product_id`. Trước đó chỉ
+dùng `num_purchases`; vì dữ liệu Amazon gần như toàn `rating` nên 5 sản phẩm
+fixture `p001`–`p005` (có `purchase` thật) luôn đứng đầu, phần còn lại hoà nhau.
+source-db và Gold giờ đếm cùng định nghĩa nên thứ hạng trước và sau khi có Gold
+trùng nhau.
+
+**Trang chủ không gợi ý lại và giới hạn boost (2026-12-01):**
+- `api/homepage.py` loại mọi sản phẩm user đã từng tương tác, ở cả nhánh model
+  lẫn fallback: toàn bộ lịch sử từ source-db (`fetch_user_product_ids`, chỉ đọc)
+  cộng phiên Redis; nếu source-db lỗi thì dùng chuỗi Feast. Fallback lọc trên
+  `FallbackCatalog.popular_ranked()` (chưa cắt) rồi mới lấy top-N.
+- `recency_boost.boost(..., window=BOOST_WINDOW)` (mặc định 50) chỉ đẩy lên những
+  sản phẩm đã nằm trong top-`window` theo điểm model. Trước đó, sau khi user mua
+  `p005`, cả 10 sản phẩm "tương tự `p005`" (chủ yếu fixture `p001`–`p004`, điểm
+  model âm) bị đẩy lên đầu bất kể điểm.
 
 Panel **"Lịch sử tương tác"** (cột phải của UI): `GET /users/{user_id}/history`
 (`api/history.py`) ghép lịch sử batch từ Feast (`user_recent_items`, tối đa
@@ -221,8 +249,10 @@ Số liệu phụ (tham khảo): `similar_items` job xử lý 1565/1565 item;
 | `serving/app/core/model_loader.py` | `ModelLoader` (poll registry), `ServingRanker(RankingModel)` | `REGISTERED_MODEL_NAME = "reco-mlops-gru4rec"` |
 | `serving/app/core/sequence_source.py` | Merge chuỗi Feast + Redis (Hướng B) | `MAX_SEQUENCE_LENGTH = 10` |
 | `serving/app/core/cache.py` | Redis cache GET/SET/invalidate | Key `cache:homepage:*`/`cache:similar:*` |
-| `serving/app/core/fallback.py` | `FallbackCatalog`, `rank_items_by_popularity()` | Nguồn: `gold.item_features` |
-| `serving/app/core/recency_boost.py` | `boost()` + `fetch_similar_items()` | Đọc `similar_items:{id}` |
+| `serving/app/core/fallback.py` | `FallbackCatalog`, `rank_items_by_popularity()`, `search_pool()` | Độ phổ biến: `gold.item_features`; metadata: source-db (ADR 0017) |
+| `serving/app/core/user_catalog.py` | `UserCatalog` cho `GET /users` | Nguồn: source-db `users` + `interactions` (ADR 0017) |
+| `serving/app/core/source_db_reader.py` | Đường đọc source-db (sản phẩm, user) | `conn.read_only = True` |
+| `serving/app/core/recency_boost.py` | `boost()` + `fetch_similar_items()` | Đọc `similar_items:{id}`; `BOOST_WINDOW` (mặc định 50) |
 | `serving/app/core/source_db_writer.py` | Ghi `interactions`, validate FK | `UnknownEntityError` → 404 |
 | `serving/app/core/metrics.py` | `prometheus_client` thuần (không dùng `prometheus-fastapi-instrumentator`, xem mục 3) | `/metrics` |
 | `serving/app/api/homepage.py` | `GET /recommend/homepage` | 3 nhánh: cache/model/fallback |

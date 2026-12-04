@@ -28,8 +28,12 @@ async def lifespan(app: FastAPI):
         host=settings.redis_host, port=settings.redis_port, decode_responses=True
     )
     app.state.feature_store = FeatureStore(repo_path="feature_repo")
-    app.state.fallback = FallbackCatalog(settings.fallback_refresh_interval_seconds, settings.homepage_top_n)
-    app.state.user_catalog = UserCatalog(settings.fallback_refresh_interval_seconds, settings.user_list_size)
+    app.state.fallback = FallbackCatalog(
+        settings.fallback_refresh_interval_seconds, settings.homepage_top_n, settings.source_db_dsn
+    )
+    app.state.user_catalog = UserCatalog(
+        settings.fallback_refresh_interval_seconds, settings.user_list_size, settings.source_db_dsn
+    )
     app.state.model_loader = ModelLoader(settings.model_poll_interval_seconds)
 
     app.state.fallback.start()

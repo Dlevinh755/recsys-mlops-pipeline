@@ -3,7 +3,7 @@
 > Cập nhật mỗi khi một phase chuyển trạng thái. Xem quy ước cập nhật trong
 > `CLAUDE.md` mục "Quy ước bắt buộc khi hoàn thành một phase".
 
-Cập nhật lần cuối: 2026-11-26 (thử clone sạch, ba ứng viên mặc định — ADR 0016; cổng promote, vòng lặp drift → retrain — ADR 0013–0015; Jenkins build #13 — ADR 0011)
+Cập nhật lần cuối: 2026-12-01 (serving đọc sản phẩm + user từ source-db — ADR 0017; trước đó 2026-11-26: thử clone sạch, ba ứng viên mặc định — ADR 0016; cổng promote, vòng lặp drift → retrain — ADR 0013–0015; Jenkins build #13 — ADR 0011)
 
 | Phase | Nội dung | Trạng thái | Tài liệu as-built |
 |---|---|---|---|
@@ -32,6 +32,12 @@ transform trước `data_drift_report`/`retrain_decision`; DAG bật sẵn `@dai
 `RETRAIN_COOLDOWN_HOURS` mặc định 24 → 20. Thêm `tests/unit/airflow/` (cần image airflow). Đã kiểm trên stack: scheduler tự bắn một run `scheduled__` (retrain=false), lô
 `incoming/` vào Silver trước khi quyết định, nhánh retrain → promote v3 (chi tiết ADR 0018). Test
 `tests/unit/airflow/` chưa chạy trong image. Kịch bản demo `side_doc/` chưa sửa.
+
+**2026-12-01 — Serving đọc sản phẩm và user từ source-db (ADR 0017):** thông tin
+hiển thị sản phẩm và danh sách user cho UI đọc read-only từ source-db; độ phổ biến
+và tập ứng viên vẫn từ Gold. UI có user và tìm kiếm được ngay cả trước khi chạy
+pipeline. 46 test `serving/tests` pass, chạy lại 2026-12-04 (bỏ qua `test_model_reload.py` cần stack
+thật). Chưa cập nhật kịch bản demo / tài liệu ngoài repo.
 
 **2026-11-26 — Thử clone sạch và ba ứng viên mặc định (ADR 0016):** `git clone` vào thư mục
 mới trên Windows, dựng lại toàn bộ pipeline và chạy đủ 5 DAG (ingest 32 s, transform 35 s,

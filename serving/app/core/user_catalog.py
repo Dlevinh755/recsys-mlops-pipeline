@@ -1,10 +1,9 @@
 """Danh sách user để UI cho chọn sẵn thay vì nhập tay `user_id`.
 
-Nạp trực tiếp từ `gold.user_features` (cùng cách `fallback.py` nạp
-`gold.item_features`: Iceberg là nguồn duy nhất, không gọi thẳng
-source-db) — nên không phát sinh ngoại lệ kiến trúc mới. Sắp theo độ dài
-chuỗi hành vi giảm dần: user có nhiều lịch sử nhất lên đầu, cho ra gợi ý
-"có nghĩa" nhất khi demo.
+Đọc từ source-db (`users` + số dòng `interactions`, ADR 0017), không phụ
+thuộc `gold.user_features` — nên UI có user ngay cả trước khi chạy pipeline.
+Sắp theo số tương tác giảm dần: user có nhiều lịch sử nhất lên đầu, cho ra
+gợi ý "có nghĩa" nhất khi demo.
 """
 
 from __future__ import annotations
@@ -12,14 +11,13 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from reco_mlops_libs.iceberg.catalog import get_catalog
-from reco_mlops_libs.iceberg.schema_contracts import gold_user_features
+from serving.app.core.source_db_reader import fetch_user_rows
 
 logger = logging.getLogger(__name__)
 
 
 def rank_users_by_activity(rows: list[dict], top_n: int) -> list[dict]:
-    """Pure step (unit-testable without Iceberg): most active first, ties
+    """Pure step (unit-testable without a database): most active first, ties
     broken by `user_id` so the order is deterministic."""
     ranked = sorted(rows, key=lambda row: (-(row.get("sequence_length") or 0), row["user_id"]))
     return [
@@ -29,7 +27,8 @@ def rank_users_by_activity(rows: list[dict], top_n: int) -> list[dict]:
 
 
 class UserCatalog:
-    def __init__(self, refresh_interval_seconds: int, top_n: int) -> None:
+    def __init__(self, refresh_interval_seconds: int, top_n: int, source_db_dsn: str) -> None:
+        self._source_db_dsn = source_db_dsn
         self._refresh_interval_seconds = refresh_interval_seconds
         self._top_n = top_n
         self._users: list[dict] = []
@@ -39,9 +38,7 @@ class UserCatalog:
         return self._users
 
     def _load_once(self) -> None:
-        table = get_catalog().load_table(gold_user_features.TABLE_IDENTIFIER)
-        arrow = table.scan(selected_fields=("user_id", "sequence_length")).to_arrow()
-        self._users = rank_users_by_activity(arrow.to_pylist(), self._top_n)
+        self._users = rank_users_by_activity(fetch_user_rows(self._source_db_dsn), self._top_n)
 
     async def _refresh_loop(self) -> None:
         while True:
@@ -54,8 +51,8 @@ class UserCatalog:
     def start(self) -> None:
         try:
             self._load_once()
-        except Exception:  # noqa: BLE001 - startup must not crash if Iceberg is briefly unreachable
-            logger.exception("Initial user catalog load failed; will retry on next refresh")
+        except Exception:  # noqa: BLE001 - startup must not crash if source-db is briefly unreachable
+            logger.exception("Initial user catalog load failed (source-db); will retry on next refresh")
         self._task = asyncio.create_task(self._refresh_loop())
 
     async def stop(self) -> None:

@@ -21,130 +21,121 @@ st.set_page_config(page_title="Recommendation demo", page_icon="🎮", layout="w
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap');
     :root {
-        --paper: #0f1020; --surface: #181a33; --ink: #f2f2ff; --ink-soft: #9b9dcb;
-        --violet: #7c5cff; --violet-deep: #6a48f0; --violet-soft: rgba(124,92,255,.22);
-        --mint: #2dd4bf; --mint-soft: rgba(45,212,191,.12); --amber: #f59e0b;
-        --line: #2b2d55; --night: #0a0b18; --night-2: #14162e; --night-line: #2b2d55;
-        --display: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
+        --paper: #f5f4ee; --surface: #ffffff; --surface-2: #faf9f5; --ink: #1f1e1d; --ink-soft: #6b6a63;
+        --accent: #c96442; --accent-deep: #ae5133; --accent-soft: rgba(201,100,66,.12);
+        --sage: #5f7d5a; --sage-soft: rgba(95,125,90,.12); --line: #e6e3d8; --side: #efede4;
+        --display: 'Source Serif 4', Georgia, serif;
     }
-    html, body, [class*="st-"], .stMarkdown {font-family: 'Instrument Sans', 'Segoe UI', sans-serif;}
+    html, body, [class*="st-"], .stMarkdown {font-family: 'Inter', 'Segoe UI', sans-serif;}
     [data-testid="stIconMaterial"], [class*="material-symbols"], [class*="material-icons"] {
         font-family: 'Material Symbols Rounded', 'Material Icons' !important;
     }
     #MainMenu, footer, [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"] {visibility: hidden;}
     header[data-testid="stHeader"] {background: transparent;}
-    .block-container {padding-top: 2rem; max-width: 1280px;}
+    .block-container {padding-top: 2.5rem; max-width: 1240px;}
 
-    /* ---- sidebar: tối, có thẻ hồ sơ user ---- */
-    section[data-testid="stSidebar"] > div {background: var(--night);}
-    section[data-testid="stSidebar"] {border-right: 0;}
+    /* ---- sidebar ---- */
+    section[data-testid="stSidebar"] > div {background: var(--side);}
+    section[data-testid="stSidebar"] {border-right: 1px solid var(--line);}
     [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top: 1.5rem;}
-    [data-testid="stSidebar"] .stMarkdown, [data-testid="stSidebar"] p {color: #d9daf2;}
-    [data-testid="stMain"] input::placeholder {color: var(--ink-soft);}
-    [data-testid="stMain"] input {color: var(--ink);}
-    .brand {display: flex; align-items: center; gap: 10px; margin-bottom: 1.6rem;}
-    .brand .mark {width: 34px; height: 34px; border-radius: 10px; background: var(--violet);
-                  display: grid; place-items: center; font-family: var(--display); font-weight: 800;
+    .brand {display: flex; align-items: center; gap: 10px; margin-bottom: 1.8rem;}
+    .brand .mark {width: 32px; height: 32px; border-radius: 8px; background: var(--accent);
+                  display: grid; place-items: center; font-family: var(--display); font-weight: 600;
                   color: #fff; font-size: 1.05rem;}
-    .brand .name {font-family: var(--display); font-weight: 800; font-size: 1.05rem;
-                  letter-spacing: -.02em; color: #fff; line-height: 1.1;}
-    .brand .tag {font-size: .72rem; color: #9b9dcb;}
-    .side-label {font-size: .78rem; color: #9b9dcb; margin: 0 0 .5rem;}
+    .brand .name {font-family: var(--display); font-weight: 600; font-size: 1.1rem; color: var(--ink); line-height: 1.1;}
+    .brand .tag {font-size: .74rem; color: var(--ink-soft);}
+    .side-label {font-size: .78rem; color: var(--ink-soft); margin: 0 0 .5rem;}
     .profile {display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: .75rem;
-              background: var(--night-2); border: 1px solid var(--night-line); border-radius: 14px;}
-    .avatar {width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-             font-family: var(--display); font-weight: 800; color: #fff; font-size: .95rem; flex: none;}
-    .profile .pid {font-weight: 600; color: #fff; font-size: .95rem; line-height: 1.2;}
-    .profile .pmeta {font-size: .72rem; color: #9b9dcb; word-break: break-all;}
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;}
+    .avatar {width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+             font-family: var(--display); font-weight: 600; color: #fff; font-size: .95rem; flex: none;}
+    .profile .pid {font-weight: 600; color: var(--ink); font-size: .95rem; line-height: 1.2;}
+    .profile .pmeta {font-size: .72rem; color: var(--ink-soft);}
     [data-testid="stSidebar"] [data-baseweb="select"] > div {
-        background: var(--night-2); border: 1px solid var(--night-line); border-radius: 12px;
-        transition: border-color .15s;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; transition: border-color .15s;
     }
     [data-testid="stSidebar"] [data-baseweb="select"] > div:hover,
-    [data-testid="stSidebar"] [data-baseweb="select"] > div:focus-within {border-color: var(--violet);}
-    [data-testid="stSidebar"] [data-baseweb="select"] * {color: #fff !important;}
-    [data-testid="stSidebar"] [data-baseweb="select"] svg {fill: #b9bbe6 !important;}
-    .stat {margin-top: 1.25rem; padding: 14px; background: var(--night-2);
-           border: 1px solid var(--night-line); border-radius: 14px;}
-    .stat .k {font-size: .74rem; color: #9b9dcb; margin-bottom: 6px;}
-    .pill {display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 999px;
+    [data-testid="stSidebar"] [data-baseweb="select"] > div:focus-within {border-color: var(--accent);}
+    .stat {margin-top: 1.25rem; padding: 14px; background: var(--surface);
+           border: 1px solid var(--line); border-radius: 12px;}
+    .stat .k {font-size: .74rem; color: var(--ink-soft); margin-bottom: 6px;}
+    .pill {display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 999px;
            font-size: .78rem; font-weight: 600;}
     .pill::before {content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor;}
-    .pill.model {background: rgba(45,212,191,.16); color: #5eead4;}
-    .pill.fallback {background: rgba(245,158,11,.16); color: #fbbf24;}
-    .stat .d {font-size: .78rem; color: #b6b8dd; margin-top: 8px; line-height: 1.4;}
+    .pill.model {background: var(--sage-soft); color: var(--sage);}
+    .pill.fallback {background: var(--accent-soft); color: var(--accent-deep);}
+    .stat .d {font-size: .8rem; color: var(--ink-soft); margin-top: 8px; line-height: 1.45;}
 
     /* ---- trang chính ---- */
     .masthead {display: flex; align-items: baseline; justify-content: space-between;
-               gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;}
-    .masthead h1 {font-family: var(--display); font-weight: 800; font-size: 2.6rem;
-                  letter-spacing: -.035em; line-height: 1; margin: 0; padding: 0;}
+               gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; padding-bottom: 1rem;
+               border-bottom: 1px solid var(--line);}
+    .masthead h1 {font-family: var(--display); font-weight: 500; font-size: 2.4rem;
+                  letter-spacing: -.02em; line-height: 1.1; margin: 0; padding: 0; color: var(--ink);}
     .masthead .who {color: var(--ink-soft); font-size: .95rem;}
     .masthead .who b {color: var(--ink); font-weight: 600;}
 
     [data-testid="stMain"] [data-baseweb="input"] {background: var(--surface); border: 1px solid var(--line);
         border-radius: 12px;}
-    [data-testid="stMain"] [data-baseweb="input"]:focus-within {border-color: var(--violet);}
+    [data-testid="stMain"] [data-baseweb="input"]:focus-within {border-color: var(--accent);}
+    [data-testid="stMain"] input {color: var(--ink);}
+    [data-testid="stMain"] input::placeholder {color: #9a988f;}
 
     [class*="st-key-card-"] {
-        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-        box-shadow: 0 1px 2px rgba(0,0,0,.3);
-        transition: border-color .2s, box-shadow .2s, transform .2s;
+        background: var(--surface); border: 1px solid var(--line) !important; border-radius: 14px;
+        transition: border-color .2s, box-shadow .2s;
     }
-    [class*="st-key-card-"]:hover {
-        border-color: var(--violet); box-shadow: 0 16px 36px rgba(124,92,255,.28); transform: translateY(-3px);
-    }
+    [class*="st-key-card-"]:hover {border-color: #d9c4b6 !important; box-shadow: 0 6px 20px rgba(31,30,29,.06);}
 
     .thumb {position: relative; aspect-ratio: 4 / 5; display: flex; align-items: center;
-            justify-content: center; background: #eceefa; border-radius: 14px;
-            overflow: hidden; padding: 38px 12px 12px;}
+            justify-content: center; background: var(--surface-2); border-radius: 10px;
+            overflow: hidden; padding: 38px 14px 14px;}
     .thumb img {max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply;}
-    .rank {position: absolute; left: 12px; top: 6px; font-family: var(--display); font-weight: 800;
-           font-size: 2.4rem; line-height: 1; color: var(--violet); letter-spacing: -.04em;}
-    .title {font-family: var(--display); font-weight: 600; font-size: 1rem; line-height: 1.25;
-            letter-spacing: -.01em; margin: .8rem 0 .3rem; display: -webkit-box;
-            -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em;}
-    .cat {font-size: .78rem; color: var(--ink-soft); margin-bottom: .6rem;
+    .rank {position: absolute; left: 12px; top: 6px; font-family: var(--display); font-weight: 500;
+           font-size: 2.1rem; line-height: 1; color: var(--accent);}
+    .title {font-family: var(--display); font-weight: 600; font-size: 1.02rem; line-height: 1.3;
+            color: var(--ink); margin: .8rem 0 .3rem; display: -webkit-box;
+            -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em;}
+    .cat {font-size: .78rem; color: var(--ink-soft); margin-bottom: .5rem;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-    .price {font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em;}
-    .bar {height: 6px; background: var(--violet-soft); border-radius: 999px; margin: .55rem 0 .25rem;}
-    .bar i {display: block; height: 100%; background: var(--violet); border-radius: 999px;}
+    .price {font-weight: 600; font-size: 1.15rem; color: var(--ink);}
+    .bar {height: 4px; background: var(--accent-soft); border-radius: 999px; margin: .6rem 0 .25rem;}
+    .bar i {display: block; height: 100%; background: var(--accent); border-radius: 999px;}
     .bar-label {font-size: .72rem; color: var(--ink-soft); margin-bottom: .6rem;}
 
-    .feature .title {font-size: 1.9rem; line-height: 1.12; letter-spacing: -.025em; min-height: 0;
-                     -webkit-line-clamp: 3; margin-top: .2rem;}
-    .feature .thumb {padding-top: 76px;}
-    .feature .rank {font-size: 4.4rem; top: 0; left: 16px;}
-    .feature .price {font-size: 2.2rem;}
+    .feature .title {font-size: 1.85rem; font-weight: 500; line-height: 1.15; min-height: 0;
+                     -webkit-line-clamp: 3; margin-top: .2rem; letter-spacing: -.01em;}
+    .feature .thumb {padding-top: 70px;}
+    .feature .rank {font-size: 3.6rem; top: 4px; left: 16px;}
+    .feature .price {font-size: 1.6rem;}
     .feature .cat {font-size: .9rem;}
-    .pick-note {font-size: .85rem; color: var(--ink-soft); margin: .2rem 0 1rem; max-width: 34ch;}
+    .pick-note {font-size: .9rem; color: var(--ink-soft); margin: .3rem 0 1rem; max-width: 36ch;
+                font-family: var(--display); font-style: italic;}
 
     [class*="st-key-card-"] button[data-testid="stBaseButton-secondary"] {
-        border-radius: 12px; border: 0 !important;
-        background: var(--violet) !important; color: #fff !important;
-        font-weight: 600; transition: background .15s;
+        border-radius: 10px; border: 0 !important;
+        background: var(--accent) !important; color: #fff !important;
+        font-weight: 500; transition: background .15s;
     }
     [class*="st-key-card-"] button[data-testid="stBaseButton-secondary"] p {color: inherit !important;}
-    [class*="st-key-card-"] button[data-testid="stBaseButton-secondary"]:hover {
-        background: var(--violet-deep) !important;
-    }
+    [class*="st-key-card-"] button[data-testid="stBaseButton-secondary"]:hover {background: var(--accent-deep) !important;}
 
-    .panel-title {font-family: var(--display); font-weight: 800; font-size: 1.15rem;
-                  letter-spacing: -.02em; margin: 0 0 .75rem;}
+    .panel-title {font-family: var(--display); font-weight: 600; font-size: 1.15rem;
+                  color: var(--ink); margin: 0 0 .75rem;}
     .hist-row {display: flex; gap: 10px; align-items: center; background: var(--surface);
-               border-radius: 14px; padding: 8px; margin-bottom: 8px; border: 1px solid var(--line);}
-    .hist-row.session {border-color: rgba(45,212,191,.5); background: var(--mint-soft);}
-    .hist-row img {width: 44px; height: 44px; object-fit: contain; flex: none;
-                   background: #eceefa; border-radius: 10px; padding: 3px;}
-    .hist-title {font-size: .8rem; font-weight: 600; line-height: 1.25; display: -webkit-box;
+               border-radius: 12px; padding: 8px; margin-bottom: 8px; border: 1px solid var(--line);}
+    .hist-row.session {border-color: rgba(201,100,66,.45); background: var(--accent-soft);}
+    .hist-row img {width: 44px; height: 44px; object-fit: contain; flex: none; mix-blend-mode: multiply;
+                   background: var(--surface-2); border-radius: 8px; padding: 3px;}
+    .hist-title {font-size: .8rem; font-weight: 500; line-height: 1.3; color: var(--ink); display: -webkit-box;
                  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
     .hist-meta {font-size: .72rem; color: var(--ink-soft);}
     .hist-meta span + span {margin-left: .6em;}
 
     @media (prefers-reduced-motion: reduce) {
-        [class*="st-key-card-"], .stButton button {transition: none; transform: none !important;}
+        [class*="st-key-card-"], .stButton button {transition: none;}
     }
     </style>
     """,
@@ -240,7 +231,7 @@ def render_card(
     score_block = (
         f'<div class="bar"><i style="width:{share * 100:.0f}%"></i></div>'
         f'<div class="bar-label">Điểm {item["score"]:.2f}, bằng {share * 100:.0f}% điểm cao nhất</div>'
-        if rank is not None
+        if rank is not None and top_score > 0
         else ""
     )
     details = (
@@ -257,7 +248,13 @@ def render_card(
             with text_col:
                 st.markdown(
                     f'<div class="feature">{details}</div>'
-                    '<div class="pick-note">Món hợp nhất với chuỗi hành vi gần đây của user này.</div>',
+                    '<div class="pick-note">'
+                    + (
+                        "Món hợp nhất với chuỗi hành vi gần đây của user này."
+                        if top_score > 0
+                        else "Sản phẩm phổ biến nhất hiện tại."
+                    )
+                    + "</div>",
                     unsafe_allow_html=True,
                 )
                 clicked = st.button("Đã mua", key=f"buy-{item['product_id']}", use_container_width=True)
@@ -277,10 +274,23 @@ except requests.RequestException as error:
     st.stop()
 
 if not users:
-    st.warning("Chưa có user nào trong gold.user_features — chạy pipeline Phase 2/3 trước.")
+    st.warning("Chưa có user nào trong source-db.")
     st.stop()
 
-AVATAR_COLORS = ("#7c5cff", "#14b8a6", "#f43f5e", "#f59e0b", "#0ea5e9", "#8b5cf6")
+AVATAR_COLORS = ("#c96442", "#5f7d5a", "#8a6f9e", "#b8873b", "#4f7a8a", "#a0584f")
+
+# Nhãn dễ nhớ "User N" thay cho user_id thô. `/users` đã sắp theo số tương tác
+# (User 1 = nhiều nhất); đóng băng trong session để bấm "Đã mua" (làm đổi số
+# tương tác) không làm nhãn nhảy số giữa chừng. User mới được nối tiếp số.
+labels: dict[str, str] = st.session_state.setdefault("user_labels", {})
+for user in users:
+    labels.setdefault(user["user_id"], f"User {len(labels) + 1}")
+activity = {u["user_id"]: u["sequence_length"] for u in users}
+user_ids = sorted(activity, key=lambda uid: int(labels[uid].split()[1]))
+
+
+def user_label(uid: str) -> str:
+    return labels.get(uid, short_id(uid))
 
 with st.sidebar:
     st.markdown(
@@ -290,15 +300,13 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     profile_slot = st.empty()
-    user_id = st.selectbox(
-        "Chọn user", [u["user_id"] for u in users], format_func=short_id, label_visibility="collapsed"
-    )
-    initials = html.escape(user_id[:2].upper())
+    user_id = st.selectbox("Chọn user", user_ids, format_func=user_label, label_visibility="collapsed")
+    initials = html.escape(user_label(user_id).split()[-1])
     color = AVATAR_COLORS[sum(map(ord, user_id)) % len(AVATAR_COLORS)]
     profile_slot.markdown(
         f'<div class="profile"><div class="avatar" style="background:{color}">{initials}</div><div>'
-        f'<div class="pid">{html.escape(short_id(user_id))}</div>'
-        f'<div class="pmeta">{html.escape(user_id)}</div></div></div>',
+        f'<div class="pid">{html.escape(user_label(user_id))}</div>'
+        f'<div class="pmeta">{activity.get(user_id, 0)} tương tác</div></div></div>',
         unsafe_allow_html=True,
     )
 
@@ -325,7 +333,7 @@ with st.sidebar:
 items = sorted(homepage["items"], key=lambda item: item["score"], reverse=True)
 st.markdown(
     f'<div class="masthead"><h1>Bảng xếp hạng gợi ý</h1>'
-    f'<div class="who">cho <b>{html.escape(short_id(user_id))}</b>, {len(items)} sản phẩm</div></div>',
+    f'<div class="who">cho <b>{html.escape(user_label(user_id))}</b>, {len(items)} sản phẩm</div></div>',
     unsafe_allow_html=True,
 )
 

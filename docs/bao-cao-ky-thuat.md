@@ -368,6 +368,15 @@ gốc; chỉ có bước re-rank ở tầng serving là tức thời, dựa trê
 lưu tạm ở Redis. Nhánh (A) phục vụ trải nghiệm/demo, nhánh (B) đảm bảo tính
 đúng đắn lâu dài của hệ thống.
 
+**Đường đọc source-db của serving (ADR 0017)**: ngoài nhánh ghi ở trên,
+serving còn **chỉ đọc** từ `source-db` hai thứ, nạp định kỳ vào bộ nhớ (không
+query theo request): thông tin hiển thị sản phẩm (tên, danh mục, giá, ảnh từ
+bảng `products`) và danh sách user mẫu cho UI (`users` sắp theo số dòng
+`interactions`). Lý do: ở hệ TMĐT thật, thông tin sản phẩm đến từ DB/catalog
+service chứ không phải bản chụp batch, và UI không còn trống trước khi
+pipeline chạy lần đầu. Độ phổ biến và tập ứng viên vẫn lấy từ
+`gold.item_features` vì đó là số tổng hợp do pipeline tính.
+
 ### 8.2 Giao diện demo (UI)
 
 `ui/` là một ứng dụng Streamlit độc lập, gọi trực tiếp vào FastAPI qua HTTP —
@@ -413,8 +422,10 @@ hỏi "dữ liệu/mô hình có đang lệch khỏi kỳ vọng không (về m�
 3. Code và SQL được **đóng vào image** khi build (`COPY`), không bind mount
    ở môi trường production-like, đảm bảo tính tái lập giữa các lần chạy.
 4. Iceberg là **source of truth duy nhất** giữa các tầng batch — không tầng
-   nào gọi trực tiếp API nội bộ của tầng khác. `POST /interact` (mục 8.1) là
-   ngoại lệ có chủ đích, đã giải thích rõ ranh giới ở mục 2 và 8.1.
+   nào gọi trực tiếp API nội bộ của tầng khác. Hai ngoại lệ có chủ đích:
+   `POST /interact` (mục 8.1, ranh giới giải thích ở mục 2 và 8.1), và
+   serving chỉ đọc thông tin hiển thị sản phẩm + danh sách user từ
+   source-db (mục 8.1, ADR 0017).
 5. Mỗi job có input/output table tường minh, được enforce bằng schema
    contract + validator, không suy luận ngầm định.
 6. Không lưu trạng thái quan trọng trên filesystem cục bộ của container —

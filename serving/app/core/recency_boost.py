@@ -27,7 +27,10 @@ def fetch_similar_items(redis_client, item_id: str) -> list[str]:
 
 
 def boost(
-    ranked_items: list[str], recent_items: list[str], similar_items_by_id: dict[str, list[str]]
+    ranked_items: list[str],
+    recent_items: list[str],
+    similar_items_by_id: dict[str, list[str]],
+    window: int | None = None,
 ) -> list[str]:
     """`ranked_items`: full scored candidate list (already sorted by model
     score), not yet truncated to top-N — an item must be a real scored
@@ -35,10 +38,14 @@ def boost(
     `recent_items`: chronological, oldest first (from
     `sequence_source.fetch_recent_items`). `similar_items_by_id`: pre-fetched
     `{item_id: [similar_item_id, ...]}` for every id in `recent_items`.
+    `window`: only items within the model's top-`window` may be boosted
+    (`None` = whole list) — otherwise a session item's neighbours, e.g. a
+    handful of near-identical cold products, could fill the whole homepage
+    regardless of how badly the model scores them.
     """
     boosted: list[str] = []
     seen: set[str] = set()
-    ranked_set = set(ranked_items)
+    ranked_set = set(ranked_items if window is None else ranked_items[:window])
     for recent_item in reversed(recent_items):  # most recent interaction wins the front
         for similar_item in similar_items_by_id.get(recent_item, []):
             if similar_item in ranked_set and similar_item not in seen:

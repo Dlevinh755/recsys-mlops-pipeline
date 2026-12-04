@@ -53,6 +53,11 @@ class BoostTest(unittest.TestCase):
         boosted = boost(ranked, recent_items=["x"], similar_items_by_id={"x": ["not_a_candidate"]})
         self.assertEqual(boosted, ["a", "b"])
 
+    def test_similar_item_outside_window_is_not_boosted(self) -> None:
+        ranked = ["a", "b", "c", "d"]
+        boosted = boost(ranked, recent_items=["x"], similar_items_by_id={"x": ["d", "b"]}, window=2)
+        self.assertEqual(boosted, ["b", "a", "c", "d"])
+
     def test_no_recent_items_leaves_order_unchanged(self) -> None:
         ranked = ["a", "b", "c"]
         self.assertEqual(boost(ranked, recent_items=[], similar_items_by_id={}), ranked)

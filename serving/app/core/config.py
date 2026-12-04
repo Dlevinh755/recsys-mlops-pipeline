@@ -24,6 +24,8 @@ class Settings:
     similar_cache_ttl_seconds: int
     recent_items_ttl_seconds: int
     recent_items_max_length: int
+    # Recency boost only reorders items already in the model's top-N.
+    boost_window: int = 50
 
 
 def load_settings() -> Settings:
@@ -43,4 +45,5 @@ def load_settings() -> Settings:
         similar_cache_ttl_seconds=cache_ttl * 5,
         recent_items_ttl_seconds=get_int_env("RECENT_ITEMS_TTL_SECONDS", 1800),
         recent_items_max_length=get_int_env("RECENT_ITEMS_MAX_LENGTH", 20),
+        boost_window=get_int_env("BOOST_WINDOW", 50),
     )

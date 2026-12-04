@@ -63,6 +63,9 @@ class FakeFallback:
     def active_items(self) -> list[str]:
         return self._active
 
+    def popular_ranked(self) -> list[str]:
+        return self._active
+
     def popular_items(self) -> list[str]:
         return self._active[:2]
 
@@ -116,6 +119,25 @@ def _build_app(*, ranker, active_items: list[str]) -> FastAPI:
 
 
 class HomepageTest(unittest.TestCase):
+    def setUp(self) -> None:
+        # No real source-db: by default the user has no past interactions.
+        patcher = patch.object(homepage, "fetch_user_product_ids", return_value=set())
+        self.seen = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_model_branch_excludes_items_user_already_interacted_with(self) -> None:
+        self.seen.return_value = {"p2"}
+        app = _build_app(ranker=FakeRanker({"p1": 1.0, "p2": 5.0, "p3": 3.0}), active_items=["p1", "p2", "p3"])
+        body = TestClient(app).get("/recommend/homepage", params={"user_id": "u1"}).json()
+        self.assertEqual([item["product_id"] for item in body["items"]], ["p3", "p1"])
+
+    def test_fallback_branch_excludes_items_user_already_interacted_with(self) -> None:
+        self.seen.return_value = {"p1"}
+        app = _build_app(ranker=None, active_items=["p1", "p2", "p3"])
+        body = TestClient(app).get("/recommend/homepage", params={"user_id": "u1"}).json()
+        self.assertEqual(body["source"], "fallback")
+        self.assertEqual([item["product_id"] for item in body["items"]], ["p2", "p3"])
+
     def test_cache_miss_with_model_returns_ranked_items(self) -> None:
         app = _build_app(
             ranker=FakeRanker({"p1": 1.0, "p2": 5.0, "p3": 3.0}),

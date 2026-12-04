@@ -43,9 +43,11 @@ mới, kể cả khi có vẻ tiện hơn ở phạm vi nhỏ:
    serving, monitoring, airflow, ui), build qua `COPY`, **không bind-mount**
    code ở môi trường production-like.
 3. **Iceberg là source of truth duy nhất** giữa các tầng batch. Không tầng
-   nào gọi thẳng API nội bộ của tầng khác. Ngoại lệ duy nhất đã ghi nhận:
+   nào gọi thẳng API nội bộ của tầng khác. Hai ngoại lệ đã ghi nhận:
    `POST /interact` ghi thẳng Redis + source-db (xem mục 8.1 báo cáo kỹ
-   thuật) — không tạo thêm ngoại lệ tương tự nếu chưa có ADR.
+   thuật), và serving **chỉ đọc** thông tin sản phẩm + danh sách user từ
+   source-db (ADR 0017; độ phổ biến/tập ứng viên vẫn từ Gold) — không tạo
+   thêm ngoại lệ tương tự nếu chưa có ADR.
 4. **Mỗi bảng có schema contract tường minh** (`libs/iceberg/
    schema_contracts/`) + validate bằng `pandera` trước khi commit Iceberg
    (`libs/iceberg/validators.py`). Không commit dữ liệu chưa qua validator.
