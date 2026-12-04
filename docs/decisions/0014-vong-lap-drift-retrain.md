@@ -47,7 +47,9 @@ tự động giữa các DAG"; quyết định này đổi điều đó cho đú
      (lần chạy đầu của thử nghiệm đã làm đúng như vậy cho v4 và bị sửa lại).
    - Snapshot đã bị `expire_snapshots` (ADR 0012, mặc định 7 ngày) → rơi về Silver
      hiện tại, ghi `source: "silver_current"`.
-5. **DAG** `airflow/dags/dag_continuous_training.py`: `data_drift_report →
+5. **DAG** *(thứ tự bị [ADR 0018](0018-ingest-transform-truoc-kiem-tra-drift.md) sửa: ingest +
+   transform chạy trước `data_drift_report`; DAG cũng bật sẵn thay vì tạm dừng)*
+   `airflow/dags/dag_continuous_training.py`: `data_drift_report →
    retrain_decision → run_dag_ingest → run_dag_transform →
    run_dag_features_candidates → run_dag_materialize → run_dag_training →
    refresh_baseline`, các `run_*` là `TriggerDagRunOperator(wait_for_completion=True)`.

@@ -107,10 +107,10 @@ nguyên tắc #1: DAG không xử lý logic, chỉ gọi lại job).
 - ~~`jobs/maintenance/compact_iceberg.py` + `dag_maintenance.py`~~ — **đã
   làm ở Phase 7**.
 - ~~Chưa có scheduling tự động hay cross-DAG trigger~~ — từ 2026-11-24 có
-  `dag_continuous_training` (ADR 0014): `@daily`, tạo ở trạng thái tạm dừng,
-  trigger tuần tự `dag_ingest → … → dag_training` bằng
-  `TriggerDagRunOperator(wait_for_completion=True)` sau khi `retrain_decision`
-  quyết định retrain. Các DAG cũ vẫn `schedule=None` và chạy tay như trước;
+  `dag_continuous_training` (ADR 0014, thứ tự và tự động hoá sửa bởi ADR 0018): `@daily`,
+  **bật sẵn** (không cần ai unpause), `retries=2`; trigger `dag_ingest → dag_transform`
+  trước `data_drift_report → retrain_decision`, rồi `dag_features_candidates → dag_materialize →
+  dag_training` bằng `TriggerDagRunOperator(wait_for_completion=True)` nếu quyết định retrain. Các DAG cũ vẫn `schedule=None` và chạy tay như trước;
   `_defaults.py` đặt `is_paused_upon_creation=False` cho chúng (run của DAG đang
   tạm dừng không bao giờ bắt đầu nên DAG con không được sinh ra ở trạng thái đó).
 

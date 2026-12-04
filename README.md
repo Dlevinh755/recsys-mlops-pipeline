@@ -50,7 +50,7 @@ docker compose --profile jobs build
 Ngoài ra:
 
 - **Airflow tự lên cùng `docker compose up`** (không cần `make airflow-up` riêng). 7 DAG đã bật
-  sẵn, chỉ `dag_continuous_training` tạm dừng; các DAG chạy khi trigger tay (`schedule=None`).
+  sẵn; `dag_continuous_training` tự chạy `@daily`, các DAG còn lại chạy khi được nó (hoặc bạn) trigger (`schedule=None`).
 - **Windows**: repo có `.gitattributes` ép LF cho `.sh`, `Makefile`, `Dockerfile*`, `.sql`...;
   nếu bản clone cũ hơn commit này thì script bị CRLF và `minio-init` chết với
   `set: -: invalid option`. Sửa: `git add --renormalize . && git checkout -- .`.
@@ -320,12 +320,11 @@ job nào lỗi. Chi tiết kiến trúc:
 make airflow-down   # dừng riêng Airflow, không đụng các service khác
 ```
 
-Vòng lặp drift → retrain (ADR 0014) có DAG riêng, `dag_continuous_training`, tạo ở trạng
-thái **tạm dừng**: `data_drift_report → retrain_decision → dag_ingest → … → dag_training →
-refresh_baseline`. `retrain_decision` thoát mã 99 khi không cần retrain, các task sau bị
-*skipped* và run vẫn xanh. Unpause rồi Trigger để demo; ngưỡng ở `RETRAIN_*` trong `.env`
-(demo: `RETRAIN_COOLDOWN_HOURS=0`, rồi `docker compose restart airflow-scheduler`). Nhớ pause lại
-sau demo vì DAG chạy `@daily`.
+Vòng lặp drift → retrain (ADR 0014) có DAG riêng, `dag_continuous_training`, **bật sẵn và tự chạy `@daily`** (ADR 0018):
+`dag_ingest → dag_transform → data_drift_report → retrain_decision → dag_features_candidates →
+dag_materialize → dag_training → refresh_baseline`. `retrain_decision` thoát mã 99 khi không cần
+retrain, các task sau bị *skipped* và run vẫn xanh. Demo thì bấm Trigger; ngưỡng ở `RETRAIN_*`
+trong `.env` (demo: `RETRAIN_COOLDOWN_HOURS=0`, rồi `docker compose restart airflow-scheduler`).
 
 ## Chạy Phase 7 monitoring (Prometheus/Grafana + Evidently)
 

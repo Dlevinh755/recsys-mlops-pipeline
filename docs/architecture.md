@@ -49,11 +49,12 @@
    Prometheus/Grafana (Phase 7, vận hành) ◄── /metrics (serving) + exporter
    Evidently (Phase 7, dữ liệu/mô hình) ──► report HTML/JSON trên MinIO
 
-   dag_continuous_training (ADR 0014):
-     data_drift_report ─► retrain_decision ─(exit 99)─► bỏ qua, run vẫn xanh
-                              │ exit 0
-                              ▼
-     dag_ingest ─► dag_transform ─► dag_features_candidates ─► dag_materialize
+   dag_continuous_training (ADR 0014, 0018; @daily, bật sẵn):
+     dag_ingest ─► dag_transform ─► data_drift_report ─► retrain_decision
+                                            ─(exit 99)─► bỏ qua, run vẫn xanh
+                                            │ exit 0
+                                            ▼
+     dag_features_candidates ─► dag_materialize
        ─► dag_training (train_agf ─► promote ─► similar_items) ─► refresh_baseline
 
    Jenkins (Phase 8) ──poll SCM──► Lint/Test/Model-smoke-test/Build&Push

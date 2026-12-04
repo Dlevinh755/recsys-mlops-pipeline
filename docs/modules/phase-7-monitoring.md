@@ -175,7 +175,7 @@ nguyên tắc kiến trúc.
 | `jobs/monitoring/baseline.py` | Đọc/ghi baseline trên MinIO (`train.parquet` → `current.parquet` + meta) | `prefix` cho test (ADR 0014) |
 | `jobs/monitoring/retrain_decision.py` | Quyết định retrain, exit 0/99 | `RETRAIN_*` env; ghi `monitoring-reports/retrain_decision/` |
 | `jobs/monitoring/refresh_baseline.py` | Dịch baseline theo model production | Time travel `iceberg_snapshot_id.silver.interactions`, fallback `silver_current` |
-| `airflow/dags/dag_continuous_training.py` | drift → decision → ingest…training → refresh | `skip_on_exit_code=99`, `@daily` tạm dừng, `max_active_runs=1` |
+| `airflow/dags/dag_continuous_training.py` | ingest → transform → drift → decision → features…training → refresh (ADR 0018) | `skip_on_exit_code=99`, `@daily` bật sẵn, `retries=2`, `max_active_runs=1` |
 | `tests/monitoring/` | 12 + 3 test thuần, 5 test trên MinIO thật (`it_test_*`) | Chạy trong image `monitoring-job`; Jenkinsfile gọi cả hai nhóm |
 | `scripts/upload_monitoring_baseline.py` | Seed baseline (chạy tay 1 lần) | Cùng kiểu `seed_source_db.py` |
 | `airflow/dags/dag_monitoring.py` | 2 task độc lập | `JobDockerOperator` tái dùng từ Phase 6 |

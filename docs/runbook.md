@@ -99,9 +99,10 @@ docker compose --profile jobs run --rm --no-deps monitoring-job jobs.monitoring.
 
 Quyết định và lý do nằm ở `monitoring-reports/retrain_decision/<ts>.json`. Chỉnh ngưỡng
 bằng `RETRAIN_*` trong `.env` (xem `.env.example`); demo thì `RETRAIN_COOLDOWN_HOURS=0`,
-rồi `docker compose restart airflow-scheduler`. Chạy cả chuỗi: unpause
-`dag_continuous_training` (tạo ở trạng thái tạm dừng) và Trigger; unpause cũng tạo
-ngay một run cho khoảng trước. Đặt lại baseline về `train.parquet`: xoá
+rồi `docker compose restart airflow-scheduler`. `dag_continuous_training` bật sẵn và tự chạy `@daily` (ingest → transform → drift →
+quyết định → retrain nếu cần), chỉ cần scheduler Airflow đang chạy; cooldown mặc định 20 h
+nhỏ hơn chu kỳ lịch. Muốn chạy ngay (demo) thì bấm Trigger, không cần chạy tay ingest/transform.
+Đặt lại baseline về `train.parquet`: xoá
 `current.parquet` và `current.meta.json` trong bucket `monitoring-baseline`.
 
 ## Train nhiều ứng viên (ADR 0015)

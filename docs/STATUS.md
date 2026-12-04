@@ -21,6 +21,12 @@ Cập nhật lần cuối: 2026-11-26 (thử clone sạch, ba ứng viên mặc 
 
 ## Trạng thái tổng thể
 
+**2026-12-04 — ADR 0018 đã triển khai và chạy thật:** `dag_continuous_training` chạy ingest →
+transform trước `data_drift_report`/`retrain_decision`; DAG bật sẵn `@daily`, `retries=2`;
+`RETRAIN_COOLDOWN_HOURS` mặc định 24 → 20. Thêm `tests/unit/airflow/` (cần image airflow). Đã kiểm trên stack: scheduler tự bắn một run `scheduled__` (retrain=false), lô
+`incoming/` vào Silver trước khi quyết định, nhánh retrain → promote v3 (chi tiết ADR 0018). Test
+`tests/unit/airflow/` chưa chạy trong image. Kịch bản demo `side_doc/` chưa sửa.
+
 **2026-11-26 — Thử clone sạch và ba ứng viên mặc định (ADR 0016):** `git clone` vào thư mục
 mới trên Windows, dựng lại toàn bộ pipeline và chạy đủ 5 DAG (ingest 32 s, transform 35 s,
 features 22–33 s, materialize 46–54 s, training 405–475 s với 3 ứng viên), nạp `incoming/` và
