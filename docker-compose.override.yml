@@ -48,3 +48,23 @@ services:
       - prometheus
     restart: unless-stopped
     networks: [reco-net]
+
+  # Cloudflare Tunnel: public URL for the Streamlit UI only (ADR 0019). Starts
+  # with the rest of the stack. With an empty CLOUDFLARE_TUNNEL_TOKEN the
+  # container exits with an error and Docker keeps restarting it with backoff
+  # (harmless, nothing else depends on it); stop it with
+  # `docker compose stop cloudflared` or set the token in `.env`.
+  # The hostname -> origin mapping lives in the Cloudflare dashboard (a
+  # remotely-managed tunnel): add a Public Hostname whose service is
+  # `http://ui:8501` (compose service name, same network). The token is passed
+  # as TUNNEL_TOKEN, not as `--token`, so it does not show up in `docker ps` /
+  # `docker inspect` command lines. Keep it in `.env` only (git-ignored).
+  cloudflared:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - ui
+    restart: unless-stopped
+    networks: [reco-net]

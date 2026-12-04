@@ -420,3 +420,23 @@ make down
 
 `make clean` sẽ xóa cả Docker volumes và dữ liệu local, vì vậy chỉ dùng khi
 chủ động muốn cold start lại từ đầu.
+
+## Public UI qua Cloudflare Tunnel (ADR 0019)
+
+Chỉ UI (`ui:8501`) được public; mọi service khác giữ local. Bước làm một lần ở Cloudflare dashboard:
+tạo tunnel, thêm Public Hostname với service `http://ui:8501`, sao chép token vào `.env`:
+
+```
+CLOUDFLARE_TUNNEL_TOKEN=<token>
+```
+
+Container `cloudflared` khởi động cùng stack (`docker compose up -d`). Chưa có token thì nó lỗi và tự
+khởi động lại liên tục, vô hại. Tắt hoặc bật riêng:
+
+```bash
+docker compose stop cloudflared    # tắt (nên tắt khi diễn tập demo)
+docker compose start cloudflared   # bật lại
+```
+Đổi token trong `.env` rồi `docker compose up -d cloudflared` để áp.
+
+UI công khai không có xác thực và nút "Đã mua" ghi vào dữ liệu thật: nên bật Cloudflare Access, và tắt tunnel khi diễn tập demo drift. Chi tiết: `docs/decisions/0019-cloudflare-tunnel-public-ui.md`.

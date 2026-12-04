@@ -22,3 +22,7 @@ feature_repo/data/
 airflow/logs/
 mlruns/
 mlartifacts/
+
+# Mọi biến thể của .env (backup, token) không được commit; chỉ giữ .env.example
+.env.*
+!.env.example

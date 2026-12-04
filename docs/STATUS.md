@@ -21,6 +21,12 @@ Cập nhật lần cuối: 2026-11-26 (thử clone sạch, ba ứng viên mặc 
 
 ## Trạng thái tổng thể
 
+**2026-12-04 — Public UI qua Cloudflare Tunnel (ADR 0019):** service `cloudflared` chạy cùng stack
+(`docker-compose.override.yml`; CI tắt bằng profile `ci-disabled`), token trong `.env`. Đã kiểm: 4 kết nối
+tunnel, hostname công khai trả UI Streamlit (200), serving không lộ ra. **Chưa bật Cloudflare Access**
+nên UI công khai không xác thực và nút "Đã mua" ghi vào dữ liệu thật; tắt tunnel khi diễn tập demo drift
+(`docker compose stop cloudflared`). Chưa kiểm websocket từ trình duyệt ngoài mạng.
+
 **2026-12-04 — ADR 0018 đã triển khai và chạy thật:** `dag_continuous_training` chạy ingest →
 transform trước `data_drift_report`/`retrain_decision`; DAG bật sẵn `@daily`, `retries=2`;
 `RETRAIN_COOLDOWN_HOURS` mặc định 24 → 20. Thêm `tests/unit/airflow/` (cần image airflow). Đã kiểm trên stack: scheduler tự bắn một run `scheduled__` (retrain=false), lô

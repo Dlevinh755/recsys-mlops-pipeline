@@ -28,3 +28,6 @@ services:
   airflow-webserver: { ports: !reset [] }
   prometheus: { ports: !reset [] }
   grafana: { ports: !reset [] }
+  # ADR 0019: the public tunnel is for the local demo only; CI has no token and
+  # must not pull/run it. A profile nobody enables keeps it out of `up -d`.
+  cloudflared: { profiles: [ci-disabled] }
